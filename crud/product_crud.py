@@ -1,80 +1,129 @@
+import mysql.connector
 from database.connection import get_connection
 
 # Função para criar um novo produto no banco de dados
 def create_product(product):
-    connection = get_connection()
-    cursor = connection.cursor()
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
+
+        sql = """
+            INSERT INTO vendas (name, description, price, stock)
+            VALUES (%s, %s, %s, %s)
+        """
+
+        cursor.execute(sql, (
+            product.name,
+            product.description,
+            product.price,
+            product.stock
+        ))
+
+        connection.commit()
+
+    except mysql.connector.Error as e:
+        if connection:
+            connection.rollback()
+        raise Exception(f"Erro ao criar produto: {e}")
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
     
-    sql = """
-        INSERT INTO vendas (name, description, price, stock)
-        VALUES (%s, %s, %s, %s)
-    """ 
-
-    cursor.execute(sql, (
-        product.name,
-        product.description,
-        product.price,
-        product.stock
-    ))
-
-    connection.commit()
-    cursor.close()
-    connection.close()
-
 # Função para buscar produtos
 def get_product(product_id: int = None):
-    connection = get_connection()
-    cursor = connection.cursor(dictionary=True)
+    connection = None
+    cursor = None
 
-    if product_id is None:
-        cursor.execute("SELECT * FROM vendas")
-        product = cursor.fetchall()
-    else:
-        cursor.execute(
-            "SELECT * FROM vendas WHERE id = %s",
-            (product_id,) 
-        )
-        product = cursor.fetchone()
+    try:
+        connection = get_connection()
+        cursor = connection.cursor(dictionary=True)
 
-    cursor.close()
-    connection.close()
-    return product
+        if product_id is None:
+            cursor.execute("SELECT * FROM vendas")
+            return cursor.fetchall()
+        else:
+            cursor.execute(
+                "SELECT * FROM vendas WHERE id = %s",
+                (product_id,)
+            )
+            return cursor.fetchone()
+
+    except mysql.connector.Error as e:
+        raise Exception(f"Erro ao buscar produto(s): {e}")
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
 
 # Função para atualizar um produto existente
 def update_product(product_id: int, product):
-    connection = get_connection()
-    cursor = connection.cursor()
+    connection = None
+    cursor = None
 
-    sql = """
-        UPDATE vendas
-        SET name=%s, description=%s, price=%s, stock=%s
-        WHERE id=%s
-    """
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
 
-    cursor.execute(
-        sql,
-        (product.name, product.description, product.price, product.stock, product_id)
-    )
+        sql = """
+            UPDATE vendas
+            SET name=%s, description=%s, price=%s, stock=%s
+            WHERE id=%s
+        """
 
-    connection.commit()
-    updated = cursor.rowcount
-    cursor.close()
-    connection.close()
+        cursor.execute(sql, (
+            product.name,
+            product.description,
+            product.price,
+            product.stock,
+            product_id
+        ))
 
-    return updated > 0
+        connection.commit()
+        return cursor.rowcount > 0
+
+    except mysql.connector.Error as e:
+        if connection:
+            connection.rollback()
+        raise Exception(f"Erro ao atualizar produto: {e}")
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()
 
 # Função para deletar um produto pelo id
 def delete_product(product_id: int):
-    connection = get_connection()
-    cursor = connection.cursor()
+    connection = None
+    cursor = None
 
-    cursor.execute(
-        "DELETE FROM vendas WHERE id = %s",
-        (product_id,))
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
 
-    connection.commit()
-    deleted = cursor.rowcount
-    cursor.close()
-    connection.close()
+        cursor.execute(
+            "DELETE FROM vendas WHERE id = %s",
+            (product_id,)
+        )
 
-    return deleted > 0
+        connection.commit()
+        return cursor.rowcount > 0
+
+    except mysql.connector.Error as e:
+        if connection:
+            connection.rollback()
+        raise Exception(f"Erro ao deletar produto: {e}")
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection:
+            connection.close()

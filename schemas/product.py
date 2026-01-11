@@ -25,8 +25,4 @@ class ProductUpdate(BaseModel):
     description: Optional[str] = Field(None, max_length=255)
     price: Optional[float] = Field(None, gt=0)
     stock: Optional[int] = Field(None, ge=0)
-
-# Modelo para resposta de deleção de produto (usado no método DELETE)
-class ProductDelete(BaseModel):
-    message: str
     

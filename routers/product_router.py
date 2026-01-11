@@ -8,47 +8,81 @@ router = APIRouter(prefix='/products', tags=['Products'])
 # Endpoint para criar um novo produto (POST)
 @router.post('/', status_code=status.HTTP_201_CREATED)
 def post_product(product: ProductCreate):
-    create_product(product)
-    return {"message": "Produto criado com sucesso!"}
+    try:
+        create_product(product)
+        return {"message": "Produto criado com sucesso!"}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
 
 # Endpoint para listar todos os produtos (GET)
 @router.get('/', response_model=List[ProductResponse])
 def get_product_all():
-    return get_product()
+    try:
+        return get_product()
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
 
 # Endpoint para obter um produto pelo ID (GET)
 @router.get('/{product_id}', response_model=ProductResponse)
 def get_product_id(product_id: int):
-    product = get_product(product_id)
+    try:
+        product = get_product(product_id)
 
-    if not product:
+        if not product:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Produto não encontrado."
+            )
+
+        return product
+    except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Produto não encontrado."
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
         )
-
-    return product
 
 # Endpoint para atualizar um produto pelo ID (PUT)
 @router.put('/{product_id}')
-def update(product_id: int, product: ProductUpdate):
-    updated = update_product(product_id, product)
+def put_product(product_id: int, product: ProductUpdate):
+    try:
+        updated = update_product(product_id, product)
 
-    if not updated:
+        if not updated:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Produto não encontrado."
+            )
+
+        return {"message": "Produto atualizado com sucesso!"}
+
+    except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Produto não encontrado.")
-
-    return {"message": "Produto atualizado com sucesso!"}
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
 
 # Endpoint para deletar um produto pelo ID (DELETE)
-@router.delete('/{product_id}', response_model=ProductDelete)
-def delete(product_id: int):
-    deleted = delete_product(product_id)
+@router.delete('/{product_id}', status_code=status.HTTP_200_OK)
+def delete_product(product_id: int):
+    try:
+        deleted = delete_product(product_id)
 
-    if not deleted:
+        if not deleted:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Produto não encontrado."
+            )
+
+        return {"message": "Produto removido com sucesso!"}
+
+    except Exception as e:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Produto não encontrado.")
-
-    return {"message": "Produto removido com sucesso!"} 
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(e)
+        )
