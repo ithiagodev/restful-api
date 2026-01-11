@@ -70,7 +70,17 @@ def update_product(product_id: int, product):
 
     try:
         connection = get_connection()
-        cursor = connection.cursor()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute("SELECT * FROM vendas WHERE id = %s", (product_id,))
+        current = cursor.fetchone()
+        if not current:
+            return False
+
+        name = product.name if product.name is not None else current['name']
+        description = product.description if product.description is not None else current['description']
+        price = product.price if product.price is not None else current['price']
+        stock = product.stock if product.stock is not None else current['stock']
 
         sql = """
             UPDATE vendas
@@ -79,10 +89,10 @@ def update_product(product_id: int, product):
         """
 
         cursor.execute(sql, (
-            product.name,
-            product.description,
-            product.price,
-            product.stock,
+            name,
+            description,
+            price,
+            stock,
             product_id
         ))
 

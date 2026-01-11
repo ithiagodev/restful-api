@@ -47,9 +47,9 @@ def get_product_id(product_id: int):
             detail=str(e)
         )
 
-# Endpoint para atualizar um produto pelo ID (PUT)
-@router.put('/{product_id}')
-def put_product(product_id: int, product: ProductUpdate):
+# Endpoint para atualizar um produto pelo ID (PATCH)
+@router.patch('/{product_id}')
+def patch_product(product_id: int, product: ProductUpdate):
     try:
         updated = update_product(product_id, product)
 
